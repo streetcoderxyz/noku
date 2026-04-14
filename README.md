@@ -1,42 +1,108 @@
+![Noku](assets/noku.png)
+
 # Noku
 
-A Claude Code plugin built for solo builders.
+Lightweight dev workflow for solo builders.
 
-Noku enhances the Claude Code CLI experience by providing tools and workflows tailored for independent developers — helping you move faster, stay focused, and ship more.
+## Why
 
-## Features
+Heavy project management tools add ceremony you don't need when you're building alone. Noku gives you three commands, pluggable skills, and ~500 tokens per run. No dependencies beyond bash.
 
-- Streamlined development workflows for solo builders
-- Tight integration with Claude Code CLI
-- Designed for speed and simplicity
-
-## Getting Started
-
-### Prerequisites
-
-- [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) installed and configured
-
-### Installation
+## Quick start
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/noku.git
-cd noku
+# Add to your project
+git clone https://github.com/your-username/noku.git .noku-plugin
+
+# Plan a feature
+/plan add user authentication with JWT
+
+# Build it (TDD, one task at a time)
+/build
+
+# Ship it (review, merge, deploy)
+/ship
 ```
 
-> Full installation instructions coming soon.
-
-## Project Structure
+## Architecture
 
 ```
-noku/
-├── noku-icon.svg   # Plugin icon
-└── README.md       # You are here
+/plan ──→ /build ──→ /ship
+  │         │          │
+  ▼         ▼          ▼
+plan       build      ship
+skills     skills     skills
+  │         │          │
+  ▼         ▼          ▼
+.noku/features/{slug}/
+├── prd.md       ← feature spec
+├── tasks.md     ← task list
+├── log.md       ← decisions
+└── context.md   ← session memory
 ```
 
-## Contributing
+Each command loads only skills matching its phase and your project's domain.
 
-Contributions are welcome. Open an issue or submit a pull request.
+## Skill system
+
+Skills are single `.md` files in `.claude/skills/`. Each declares:
+
+```yaml
+---
+name: skill-name
+domain: eng          # optional: eng | marketing | design
+phase: build         # required: plan | build | ship
+---
+```
+
+- **Phase filtering:** `/build` only loads `phase: build` skills.
+- **Domain filtering:** If `noku.yaml` says `domain: eng`, only `domain: eng` and domain-less skills load.
+- **Token budget:** Each skill <100 tokens. Total per run <600 tokens.
+
+### Built-in skill packs
+
+| Skill | Domain | Phase | What it does |
+|-------|--------|-------|-------------|
+| prd-gen | eng | plan | Expand one-liner into structured PRD |
+| lint-go | eng | build | Run golangci-lint after file writes |
+| review-security | eng | ship | Scan for secrets, injection, leaks |
+| deploy-vercel | eng | ship | Deploy to Vercel production |
+| campaign-plan | marketing | plan | Structure campaign with channels/timeline |
+| content-write | marketing | build | Write content with hooks and metadata |
+| content-review | marketing | ship | Review CTAs, voice, links |
+| design-brief | design | plan | Structure design request into brief |
+| design-create | design | build | Generate SVG/HTML/React deliverables |
+| design-review | design | ship | Verify contrast, dimensions, formats |
+| knowledge-index | *all* | plan | Search past features via SQLite FTS5 |
+
+## Configuration
+
+```yaml
+# noku.yaml
+project: my-app        # project name
+domain: eng             # eng | marketing | design
+
+skills:
+  exclude: []           # skill names to skip
+
+git:
+  auto_commit: true     # commit after each task
+  tag: false            # tag on ship
+
+deploy:
+  enabled: false        # run deploy skill on ship
+```
+
+## Token budget
+
+| Component | Words | ~Tokens |
+|-----------|-------|---------|
+| CLAUDE.md | ~210 | ~275 |
+| Command (each) | ~90 | ~120 |
+| Skill (each) | ~70 | ~90 |
+| **Typical /build run** | **~440** | **~575** |
+
+Typical run = CLAUDE.md + 1 command + 2 skills.
 
 ## License
 
