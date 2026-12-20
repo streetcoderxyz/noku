@@ -20,3 +20,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+docs/*
+
+# Python
+__pycache__/
+*.pyc

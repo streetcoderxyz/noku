@@ -1,0 +1,7 @@
+{
+  "name": "noku",
+  "version": "1.0.0",
+  "description": "Lightweight dev workflow for solo builders. Three commands: /plan, /build, /ship.",
+  "author": { "name": "Noku Contributors" },
+  "license": "MIT"
+}

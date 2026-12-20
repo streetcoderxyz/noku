@@ -1,0 +1,22 @@
+{
+  "project": "my-app",
+  "domain": ["dev"],
+  "model": {
+    "router": "auto"
+  },
+  "skills": {
+    "exclude": []
+  },
+  "git": {
+    "auto_commit": true,
+    "tag": false
+  },
+  "deploy": {
+    "enabled": false
+  },
+  "obsidian": {
+    "enabled": false,
+    "vault_path": "",
+    "mode": "export"
+  }
+}

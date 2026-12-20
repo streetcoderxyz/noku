@@ -1,7 +1,7 @@
 ---
 name: deploy-vercel
 description: Deploy to Vercel production.
-domain: eng
+domain: dev
 phase: ship
 ---
 

@@ -1,0 +1,20 @@
+{
+  "name": "noku",
+  "owner": {
+    "name": "Noku Contributors"
+  },
+  "metadata": {
+    "description": "Single-plugin marketplace for the Noku Claude Code plugin.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "noku",
+      "source": "./",
+      "description": "Lightweight dev workflow for solo builders. Three commands: /plan, /build, /ship.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "tags": ["workflow", "planning", "tdd", "solo-dev"]
+    }
+  ]
+}

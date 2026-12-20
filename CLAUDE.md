@@ -1,25 +1,46 @@
 # Noku
 
+Minimize token costs while maintaining maximum effectiveness.
+
 Three commands: /plan, /build, /ship.
 
 ## Store
 
-`.noku/active` — current slug.
-`.noku/features/{slug}/` — prd.md, tasks.md, log.md, context.md.
+- `.noku/active` — current slug (plain text, empty when idle)
+- `.noku/features/{slug}/` — idea.md, prd.md, tasks.md, log.md, context.md
+- `.noku/archived/{slug}/` — same structure, moved here by /ship
 
-/plan creates dir + sets active. /build works tasks + updates context.md. /ship archives as done-{slug}.
+Slug format: `YYYYMMDDHHmm-lowercase-with-hyphens` (datetime prefix from `date +%Y%m%d-%H%M`).
+
+Lifecycle: /plan creates dirs + sets active → /build updates context.md → /ship moves to archived/.
 
 ## context.md
 
-State: current_task, branch, last_commit. Decisions. Blockers. Next.
+Session memory for resuming /build. Follows vault context template:
+
+- Frontmatter: `title`, `scope: feature`, `updated`
+- **Purpose** — one line
+- **Session** — `current_task`, `branch`, `last_commit`, `next`
+- **Decisions** — links to `decisions/NNN-slug.md` (vault decision template)
+- **Blockers** — unmet deps, failing tests, open questions
+- **Gotchas** — non-obvious traps
 
 ## Rules
 
+- `/plan` runs on latest Opus, highest effort.
 - Read tasks.md first. One task at a time. Commit after each.
-- Commit: `type: description [TASK-N]`
+- Commit format: `type: description [TASK-N]`
 - Run tests before commit. No failing tests.
 - No changes outside task scope.
+- ELI5 bugs/decisions/design: one cause, one effect, no jargon.
 
 ## Skills
 
-Load .claude/skills/ matching current phase + domain from noku.yaml. No domain = always loads. Skip noku.yaml → skills.exclude.
+Skills live in `skills/` as markdown files with frontmatter (`phase:`, `domain:`).
+
+Skill loader — run before each command:
+
+1. Read `noku.json → domain` (string or array).
+2. Scan `skills/` for `*.md` files with `phase:` frontmatter. `phase:` may be a value or YAML list `[plan, ship]`.
+3. Load if current command is in `phase:` AND (`domain:` intersects project domains OR `domain:` absent).
+4. Skip any skill whose slug is in `noku.json → skills.exclude`.
